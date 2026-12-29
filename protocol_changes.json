@@ -1,0 +1,179 @@
+{
+ "source": "https://github.com/nijkah/pyvut",
+ "commit": "fcfcd33f4c1f16b0d84f5f741dc1319abdc7942a",
+ "files": {
+  "__init__.py": "a74c11f8c75cf8719866a6b127b6fc0839f42493f816e4ff07c57773942262d9",
+  "api.py": "5ae50225c00e221d0997a7933d80cff47e2f4cd57e67b890c837638ddaed5126",
+  "enums_horusd_ack.py": "217079797d8d5974ec06c0b69d14d76450aea6dd32ebbb72b83813627779f119",
+  "enums_horusd_dongle.py": "8a4086b32ea97b2780d8d14fb80147a44692f6ced01ae5b7df95c5fe1934f5df",
+  "enums_horusd_hid.py": "61354222de2cd49c21b4de8db2fcf1da42ec9192af4d4f7a99aa50960a27c34f",
+  "enums_horusd_misc.py": "f76711abd9e8cd7e33ed84dc71b35e7049e84bfe63d096ab084f2e8478b7ab13",
+  "enums_horusd_rf_report.py": "93682bf0dabe3244ed2fe8067a4c33e97ee6e1c41e499b91befeb527a3de9473",
+  "enums_horusd_status.py": "9a122d7ed951f54de88e2d8591ee1ff0b9d07662c23db8b6cfca1bf32edc2c02",
+  "enums_horusd_wifi.py": "3b12d4048adbacf9e39fc3ab7b800058a2b7acfc4930911cad5c9ab87f6f39af",
+  "enums_usb.py": "eec1bc4b64e4149e8290f814a973972df88c85610f0e37358db852dee6c3ae82",
+  "tracker_core.py": "a63029ea8057b76760daa33c7b4d3b909d3ba6e3ea821c7fe6ecd32a69c1aadd",
+  "wifi_info.json": "fd64dd89b6dd61d06e91b1a5c913aa7fcae5ac2654903eb3f7e6dac8aeee2b67"
+ },
+ "changes": {
+  "api.py": [
+   [
+    145,
+    145,
+    "        debug: bool = False,\n"
+   ],
+   [
+    146,
+    147,
+    "        self._group = ViveTrackerGroup(mode=mode, wifi_info_path=wifi_info_path, debug=debug)\n"
+   ]
+  ],
+  "tracker_core.py": [
+   [
+    0,
+    1,
+    "from . import _hid as hid\n"
+   ],
+   [
+    17,
+    17,
+    "from .hub_way import HubWay\n"
+   ],
+   [
+    30,
+    30,
+    "def _quiet() -> bool:\n    \"\"\"utk-bridge: skip building debug text nobody will see (many per packet).\"\"\"\n    return not _VERBOSE_PRINTS and not logger.isEnabledFor(logging.DEBUG)\n\n\n"
+   ],
+   [
+    33,
+    33,
+    "        return\n    if _quiet():\n"
+   ],
+   [
+    71,
+    71,
+    "    if _quiet():\n        return\n"
+   ],
+   [
+    156,
+    157,
+    "class DongleHID(HubWay, Ackable):\n    ASK_EVERY = 30  # packets between two questions (see do_loop)\n"
+   ],
+   [
+    161,
+    161,
+    "        self.questions = []\n"
+   ],
+   [
+    162,
+    162,
+    "        # utk-bridge: trackers have a saved room. Stopping them first (mode -1) and a\n        # new id seem to make them throw it away; one that stays silent gets it all.\n        self.keep_rooms = False\n        self.trace = None  # utk-bridge: gets every message while a room is shared\n"
+   ],
+   [
+    174,
+    174,
+    "        self.tracker_initialized = [False]*5\n        self.host_slots = set()\n        # utk-bridge: stable identity and map info per dongle slot\n        self.tracker_serial = [None]*5\n        self.tracker_version = [None]*5\n        self.map_id = [None]*5\n        self.init_time = [0.0]*5\n        self.pose_at = [0.0]*5\n        self.opened_at = time.time()\n"
+   ],
+   [
+    205,
+    207,
+    "        # utk-bridge: pairing cuts off trackers that are running (they come back with a new\n        # map). So first listen, and only pair when nobody is there (see do_loop).\n        self.pair_after = time.time() + 2.0\n"
+   ],
+   [
+    244,
+    244,
+    "\n        # utk-bridge: trackers that were already paired/connected when we started\n        for i in range(5):\n            if (pair_state[i] & PAIR_STATE_PAIRED) and not self.tracker_initialized[i]:\n                if time.time() - self.pose_at[i] < 1.0:\n                    self.adopt_tracker(i)  # it is running: setting it up again would make it lose the room\n                elif time.time() - self.opened_at > 3.0:\n                    verbose_print(f\"Tracker slot {i} already connected, sending setup\")\n                    self.init_tracker(i, full=not self.keep_rooms)\n"
+   ],
+   [
+    320,
+    321,
+    "        idx = mac_to_idx(device_addr)\n        return idx == self.current_host_id or idx in self.host_slots\n"
+   ],
+   [
+    348,
+    348,
+    "            self.pose_at[mac_to_idx(device_addr)] = time.time()\n"
+   ],
+   [
+    379,
+    379,
+    "        if self.trace is not None:\n            self.trace(\"to\", idx, ack)\n"
+   ],
+   [
+    400,
+    400,
+    "        self.tracker_initialized[idx] = False\n        self.host_slots.discard(idx)\n        if self.hub_way:\n            for d in (self.due, self.fetching, self.sees, self.fast):\n                d.pop(idx, None)\n            self.wants.discard(idx)\n        self.tracker_serial[idx] = None\n        self.tracker_version[idx] = None\n        self.map_id[idx] = None\n"
+   ],
+   [
+    404,
+    404,
+    "    def adopt_tracker(self, idx):\n        \"\"\"utk-bridge: the program was restarted while this tracker kept running.\"\"\"\n        self.tracker_initialized[idx] = True\n        self.init_time[idx] = time.time()\n        if self.current_host_id == -1:\n            self.current_host_id = idx\n        if self.current_host_id == idx or self.wifi_info.get(\"independent_maps\", False):\n            self.host_slots.add(idx)\n        self.send_ack_to(idx, ACK_DEVICE_SN)\n\n    def init_tracker(self, idx, label=\"\", full=True):\n        \"\"\"Role / SLAM setup for one tracker slot. Normally sent on a pair event;\n        utk-bridge also sends it for trackers that were already connected when\n        the bridge started (they never send a new pair event).\n\n        With \"independent_maps\" (wifi_info.json) every tracker is its own SLAM\n        host with its own map instead of waiting for a shared map over Wi-Fi;\n        each one is then calibrated separately by the bridge.\"\"\"\n        if self.hub_way:\n            return self.start_tracker(idx)\n        self.tracker_initialized[idx] = True\n        self.init_time[idx] = time.time()\n        self.send_ack_to(idx, ACK_DEVICE_SN)  # tracker answers with its serial number\n        independent = bool(self.wifi_info.get(\"independent_maps\", False))\n        self.ack_set_role_id(idx, 1)\n        if full:\n            self.ack_set_tracking_mode(idx, -1)\n        first_host = self.current_host_id == -1 or self.current_host_id == idx\n        if first_host or independent:\n            test_mode = TRACKING_MODE_SLAM_HOST\n            self.host_slots.add(idx)\n            if first_host:\n                self.current_host_id = idx\n            verbose_print(f\"Making {label or idx} a SLAM host\")\n            self.wifi_set_country(idx, self.wifi_info[\"country\"])\n            self.ack_set_tracking_host(idx, 1)\n            self.ack_set_wifi_host(idx, 1 if first_host else 0)\n            if full:\n                self.ack_set_new_id(idx, 0 if first_host else int(idx))\n        else:\n            test_mode = TRACKING_MODE_SLAM_CLIENT\n            self.ack_set_tracking_host(idx, 0)\n            self.ack_set_wifi_host(idx, 0)\n            self.ack_set_new_id(idx, int(idx))\n        self.ack_set_tracking_mode(idx, test_mode)\n\n    def pair_if_alone(self):\n        if self.hub_way:\n            return self.tend()\n        now = time.time()\n        if self.pair_after is None or now < self.pair_after:\n            return\n        if now - max(self.pose_at) > (1.5 if max(self.pose_at) < self.opened_at else 8.0):\n            self.pair_after = None  # (it stays on from now)\n            bEnabled = 1\n            verbose_print(self.send_cmd(DCMD_REQUEST_RF_CHANGE_BEHAVIOR, struct.pack(\"<BBBBBBB\", RF_BEHAVIOR_PAIR_DEVICE, bEnabled, 1, 1, 1, 0, 0))) # PairDevice\n            print(\"Listening for trackers to connect.\", flush=True)\n        else:\n            self.pair_after = now + 1.0  # trackers are running: they would be cut off\n\n"
+   ],
+   [
+    405,
+    405,
+    "        self.pair_if_alone()\n"
+   ],
+   [
+    434,
+    460,
+    "            if self.hub_way:  # it says who it is first\n                self.tracker_initialized[mac_to_idx(paired_mac)] = True\n                self.init_time[mac_to_idx(paired_mac)] = time.time()\n                self.due[mac_to_idx(paired_mac)] = time.time() + 2.0\n                return\n            self.init_tracker(mac_to_idx(paired_mac), paired_mac_str, full=not self.keep_rooms)\n"
+   ],
+   [
+    494,
+    494,
+    "                # utk-bridge: every question takes about 6 ms, and no pose gets through meanwhile. All ten\n                # at once made both hands stand still for 60 ms every 4 seconds, so now it is one at a time.\n                self.questions = []\n"
+   ],
+   [
+    496,
+    507,
+    "                    keys = [KEY_TRANSMISSION_READY, KEY_CURRENT_MAP_ID, KEY_MAP_STATE, KEY_CURRENT_TRACKING_STATE]\n"
+   ],
+   [
+    508,
+    513,
+    "                        keys += [KEY_RECEIVED_HOST_ED, KEY_RECEIVED_HOST_MAP]\n                    self.questions += [(i, k) for k in keys]\n"
+   ],
+   [
+    515,
+    515,
+    "            elif self.questions and self.tick_periodic % self.ASK_EVERY == 0:\n                i, key = self.questions.pop(0)\n                if self.is_client_connected(i):\n                    self.ack_lambda_ask_status(i, key)\n"
+   ],
+   [
+    792,
+    793,
+    "            if self.stuck_on_not_checked[mac_to_idx(device_addr)] == 0 and comms.is_client(device_addr) and comms.client_has_host_map(device_addr) and not comms.hub_way:\n"
+   ],
+   [
+    840,
+    842,
+    "            verbose_print(\"button pressed.\")  # (used to end the map here, which cut mapping short)\n"
+   ],
+   [
+    856,
+    856,
+    "        if getattr(comms, \"trace\", None) is not None:\n            comms.trace(\"from\", mac_to_idx(device_addr), data)\n        if getattr(comms, \"hub_way\", False) and comms.heard(mac_to_idx(device_addr), data):\n            return\n"
+   ],
+   [
+    867,
+    867,
+    "            if data_real[0:3] == ACK_DEVICE_SN:\n                sn = data_real[3:].strip().strip(\"\\x00\")\n                if sn:\n                    comms.tracker_serial[mac_to_idx(device_addr)] = sn\n            elif data_real[0:3] == ACK_VERSION:\n                ver = data_real[3:].strip().strip(\"\\x00\")\n                if ver:\n                    comms.tracker_version[mac_to_idx(device_addr)] = ver\n"
+   ],
+   [
+    895,
+    896,
+    "                    if comms.hub_way:\n                        pass\n                    elif state == 0 and (current_milli_time() - comms.last_host_map_ask_ms) > 10000 and comms.is_client_connected(device_addr):\n"
+   ],
+   [
+    919,
+    919,
+    "                elif key_id == KEY_CURRENT_MAP_ID:\n                    comms.map_id[mac_to_idx(device_addr)] = state\n"
+   ]
+  ],
+  "wifi_info.json": {
+   "whole": {
+    "independent_maps": true
+   }
+  }
+ }
+}

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Tracking</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-page="trackers">
+<aside class="rail">
+  <div class="brand">
+    <svg class="logo" width="34" height="34" aria-hidden="true" viewBox="0 0 96 96"><polygon points="48.00,1.00 94.00,25.50 48.00,50.00 2.00,25.50" class="w"/><polygon points="2,25.5 48,50 48,95 2,70.5" class="l"/><polygon points="48,50 94,25.5 94,70.5 48,95" class="r"/><polygon points="48.00,5.41 85.72,25.50 48.00,45.59 10.28,25.50" class="d"/><polygon points="48.00,12.01 54.47,15.46 48.00,18.90 41.53,15.46" class="w"/><polygon points="54.29,15.36 60.76,18.80 54.29,22.25 47.82,18.80" class="w"/><polygon points="60.57,18.71 67.04,22.15 60.57,25.60 54.10,22.15" class="w"/><polygon points="66.86,22.05 73.33,25.50 66.86,28.95 60.39,25.50" class="w"/><polygon points="41.71,15.36 48.18,18.80 41.71,22.25 35.24,18.80" class="w"/><polygon points="60.57,25.40 67.04,28.85 60.57,32.29 54.10,28.85" class="w"/><polygon points="35.43,18.71 41.90,22.15 35.43,25.60 28.96,22.15" class="w"/><polygon points="41.71,22.05 48.18,25.50 41.71,28.95 35.24,25.50" class="w"/><polygon points="48.00,25.40 54.47,28.85 48.00,32.29 41.53,28.85" class="w"/><polygon points="54.29,28.75 60.76,32.20 54.29,35.64 47.82,32.20" class="w"/><polygon points="29.14,22.05 35.61,25.50 29.14,28.95 22.67,25.50" class="w"/></svg>
+    <h1>Pixel Tracking</h1>
+  </div>
+  <nav aria-label="Pages">
+    <button type="button" data-page="trackers"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="9" cy="12" r="1.4" class="f"/><circle cx="15" cy="12" r="1.4" class="f"/></svg>Trackers</button>
+    <button type="button" data-page="room"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v9h-7v7H4z"/><circle cx="8.5" cy="9" r="1.4" class="f"/></svg>Room</button>
+    <button type="button" data-page="calibration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="5"/></svg>Calibration</button>
+    <button type="button" data-page="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
+    <button type="button" data-page="activity"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Activity</button>
+  </nav>
+  <div class="links" aria-label="Connections">
+    <span class="link" id="link-dongle"><i></i><span>Dongle</span></span>
+    <span class="link" id="link-steamvr"><i></i><span>SteamVR</span></span>
+    <span class="link" id="link-qr"><i></i><span>Headset cameras</span></span>
+    <span class="link" id="link-room-cam" hidden><i></i><span>Webcam</span></span>
+  </div>
+  <div class="foot">
+    <span class="version" id="version"></span>
+    <button class="quiet" id="quit" type="button">Quit</button>
+  </div>
+</aside>
+
+<main>
+  <div class="next" id="next" role="status" aria-live="polite"><i></i><span id="next-text"></span></div>
+
+  <div class="calib" id="calib" hidden>
+      <div class="calib-live" id="calib-live" hidden>
+        <div class="count" id="calib-count"></div>
+        <div class="calib-text">
+          <h2 id="calib-title"></h2>
+          <p id="calib-msg"></p>
+          <div class="bar"><span id="calib-bar"></span></div>
+        </div>
+        <button type="button" class="quiet" id="calib-cancel">Cancel</button>
+      </div>
+  </div>
+    <div class="wizard" id="wizard" hidden>
+      <div class="count" id="wizard-step"></div>
+      <div class="calib-text">
+        <h2>Hand setup</h2>
+        <p id="wizard-msg"></p>
+      </div>
+      <button type="button" class="quiet" id="wizard-cancel">Cancel</button>
+    </div>
+
+
+  <div class="page" data-page="trackers">
+    <section class="work">
+      <div class="list-head">
+        <h2>Trackers</h2>
+        <button type="button" class="small" id="hand-setup">Set up hands</button>
+      </div>
+      <ul class="trackers" id="trackers"></ul>
+      <p class="empty" id="empty" hidden>No trackers yet. Turn them on and they appear here.</p>
+    </section>
+
+    <section class="views">
+      <div class="view" id="qr" hidden>
+        <h2>What the headset sees</h2>
+        <svg id="qr-view" viewBox="-100 -56 200 130" role="img" aria-label="Where the headset sees the QR covers">
+          <path class="sight" d="M-92 -20 Q0 -78 92 -20 Q96 30 56 66 Q0 78 -56 66 Q-96 30 -92 -20Z"/>
+          <path class="aim" d="M-6 0H6M0 -6V6"/>
+          <g id="qr-dots"></g>
+        </svg>
+        <p id="qr-msg"></p>
+        <ul id="qr-list"></ul>
+      </div>
+      <div class="view figure">
+        <h2>On your body <button type="button" class="small" id="wear-open">Change</button></h2>
+        <button type="button" class="body-button" id="figure" aria-label="Change where you wear them"><svg viewBox="70 0 320 506" aria-hidden="true"><g class="shape2" transform="translate(230 8)"><ellipse cy="38" rx="23" ry="29"/><path d="M-11 55H11V84H-11Z"/><path d="M0.0 72.0C1.7 72.3 8.2 71.7 10.0 74.0C11.8 76.3 8.3 82.5 11.0 86.0C13.7 89.5 19.8 92.5 26.0 95.0C32.2 97.5 42.2 97.8 48.0 101.0C53.8 104.2 57.7 107.2 61.0 114.0C64.3 120.8 65.8 131.7 68.0 142.0C70.2 152.3 71.8 164.0 74.0 176.0C76.2 188.0 78.8 201.7 81.0 214.0C83.2 226.3 85.0 240.7 87.0 250.0C89.0 259.3 92.2 263.7 93.0 270.0C93.8 276.3 93.8 283.8 92.0 288.0C90.2 292.2 84.7 296.0 82.0 295.0C79.3 294.0 77.3 288.2 76.0 282.0C74.7 275.8 76.0 268.7 74.0 258.0C72.0 247.3 67.3 230.7 64.0 218.0C60.7 205.3 56.7 194.0 54.0 182.0C51.3 170.0 49.3 147.0 48.0 146.0C46.7 145.0 47.0 166.0 46.0 176.0C45.0 186.0 42.0 196.7 42.0 206.0C42.0 215.3 44.3 222.7 46.0 232.0C47.7 241.3 51.0 250.7 52.0 262.0C53.0 273.3 53.0 286.0 52.0 300.0C51.0 314.0 47.5 333.0 46.0 346.0C44.5 359.0 43.3 367.7 43.0 378.0C42.7 388.3 44.8 396.7 44.0 408.0C43.2 419.3 39.2 437.0 38.0 446.0C36.8 455.0 35.7 456.7 37.0 462.0C38.3 467.3 45.5 474.0 46.0 478.0C46.5 482.0 44.0 485.0 40.0 486.0C36.0 487.0 25.3 487.7 22.0 484.0C18.7 480.3 20.2 473.0 20.0 464.0C19.8 455.0 21.5 441.3 21.0 430.0C20.5 418.7 18.0 406.7 17.0 396.0C16.0 385.3 16.3 379.0 15.0 366.0C13.7 353.0 11.0 333.7 9.0 318.0C7.0 302.3 4.5 280.7 3.0 272.0C1.5 263.3 0.5 267.0 0.0 266.0Z"/><path transform="scale(-1 1)" d="M0.0 72.0C1.7 72.3 8.2 71.7 10.0 74.0C11.8 76.3 8.3 82.5 11.0 86.0C13.7 89.5 19.8 92.5 26.0 95.0C32.2 97.5 42.2 97.8 48.0 101.0C53.8 104.2 57.7 107.2 61.0 114.0C64.3 120.8 65.8 131.7 68.0 142.0C70.2 152.3 71.8 164.0 74.0 176.0C76.2 188.0 78.8 201.7 81.0 214.0C83.2 226.3 85.0 240.7 87.0 250.0C89.0 259.3 92.2 263.7 93.0 270.0C93.8 276.3 93.8 283.8 92.0 288.0C90.2 292.2 84.7 296.0 82.0 295.0C79.3 294.0 77.3 288.2 76.0 282.0C74.7 275.8 76.0 268.7 74.0 258.0C72.0 247.3 67.3 230.7 64.0 218.0C60.7 205.3 56.7 194.0 54.0 182.0C51.3 170.0 49.3 147.0 48.0 146.0C46.7 145.0 47.0 166.0 46.0 176.0C45.0 186.0 42.0 196.7 42.0 206.0C42.0 215.3 44.3 222.7 46.0 232.0C47.7 241.3 51.0 250.7 52.0 262.0C53.0 273.3 53.0 286.0 52.0 300.0C51.0 314.0 47.5 333.0 46.0 346.0C44.5 359.0 43.3 367.7 43.0 378.0C42.7 388.3 44.8 396.7 44.0 408.0C43.2 419.3 39.2 437.0 38.0 446.0C36.8 455.0 35.7 456.7 37.0 462.0C38.3 467.3 45.5 474.0 46.0 478.0C46.5 482.0 44.0 485.0 40.0 486.0C36.0 487.0 25.3 487.7 22.0 484.0C18.7 480.3 20.2 473.0 20.0 464.0C19.8 455.0 21.5 441.3 21.0 430.0C20.5 418.7 18.0 406.7 17.0 396.0C16.0 385.3 16.3 379.0 15.0 366.0C13.7 353.0 11.0 333.7 9.0 318.0C7.0 302.3 4.5 280.7 3.0 272.0C1.5 263.3 0.5 267.0 0.0 266.0Z"/></g><g id="joints"></g></svg></button>
+        <p class="figure-note" id="figure-note"></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="page" data-page="room">
+    <div class="room-head">
+      <div>
+        <h2 id="room-title">Your room</h2>
+        <p id="room-lead"></p>
+      </div>
+      <div class="row-buttons">
+        <button type="button" id="sweep-save" hidden>Save now</button>
+        <button type="button" id="copy-room" class="quiet" title="Your internet is off for about half a minute">Copy to this PC</button>
+        <button type="button" id="sweep">Start room sweep</button>
+      </div>
+    </div>
+    <ol class="steps" id="steps" hidden>
+      <li>Hold still</li><li>Walk the room</li><li>Sit or lie down</li><li>Save</li>
+    </ol>
+    <ul class="dials" id="dials"></ul>
+    <p class="dial-key" id="dial-key">The ring shows the directions a tracker has looked in. The squares are the floor it was carried over, half a meter each.</p>
+  </div>
+
+  <div class="page narrow" data-page="calibration">
+    <h2>Calibration</h2>
+    <p class="lead">A tracker with a QR cover needs nothing: look at it and turn your hand for a few seconds.</p>
+    <h3>Fine tuning</h3>
+    <p>Measures exactly how each cover sits on its tracker, for the last few millimeters. Do it once after sticking a cover on. Takes about half a minute per tracker, and a voice guides you.</p>
+    <div class="row-buttons">
+      <button type="button" id="fine-tune">Start fine tuning</button>
+    </div>
+    <p class="cal-note" id="fine-note"></p>
+    <h3>Without a QR cover</h3>
+    <p id="auto-text"></p>
+    <h3>By hand</h3>
+    <p>Takes 25 seconds. Pick what you hold the tracker against.</p>
+    <div class="row-buttons">
+      <button type="button" data-cal="right">Right controller</button>
+      <button type="button" data-cal="left">Left controller</button>
+      <button type="button" data-cal="hmd">Headset</button>
+    </div>
+    <p class="cal-note" id="cal-note" hidden>Calibration needs SteamVR running.</p>
+  </div>
+
+  <div class="page narrow" data-page="settings">
+    <h2>Settings</h2>
+    <h3>Look</h3>
+    <div class="settings look">
+      <div class="look-row"><span>Color</span><div class="swatches" id="swatches" role="group" aria-label="Color"></div></div>
+      <label class="look-row"><span>Your own color</span><input type="range" id="look-hue" min="0" max="359"></label>
+      <label class="look-row"><span>Background</span><select id="look-back"><option value="tinted">In your color</option><option value="grey">Grey</option><option value="black">Black</option></select></label>
+      <label class="look-row"><span>Text size</span><select id="look-size"><option value="small">Small</option><option value="normal">Normal</option><option value="large">Large</option></select></label>
+    </div>
+    <div id="settings"></div>
+    <div class="settings look" id="room-cam" hidden>
+      <label class="look-row"><span>Which camera</span><select id="room-cam-pick"></select></label>
+      <label class="look-row" id="room-cam-web" hidden><span>Its address</span><input type="url" id="room-cam-url" placeholder="http://192.168.1.20:8080/video" spellcheck="false"></label>
+      <p id="room-cam-state" role="status"></p>
+      <p>The pictures are never saved, and never sent anywhere.</p>
+      <div class="row-buttons"><button type="button" class="small" id="room-cam-again">I moved the camera</button></div>
+    </div>
+    <label class="smoothing"><span>Smoothing</span>
+      <select id="smoothing"></select>
+    </label>
+    <div class="row-buttons"><button type="button" class="small" id="guide-again">Show the first steps again</button></div>
+  </div>
+
+  <div class="page narrow" data-page="activity">
+    <h2>Activity</h2>
+    <ol class="log" id="log"></ol>
+  </div>
+</main>
+
+<div class="offline" id="offline" hidden>
+  <div>
+    <h2>The tracker app is not running</h2>
+    <p>It starts by itself with SteamVR, and this window comes back when it runs. If SteamVR is already open, start "Pixel Tracking" from the desktop.</p>
+  </div>
+</div>
+
+<dialog class="guide" id="guide" aria-labelledby="guide-title">
+  <ol class="steps" id="guide-steps"></ol>
+  <div class="guide-body">
+    <h2 id="guide-title" tabindex="-1"></h2>
+    <p class="guide-lead" id="guide-lead"></p>
+    <div id="guide-content"></div>
+  </div>
+  <div class="guide-foot">
+    <button type="button" class="small quiet" id="guide-skip">Skip the guide</button>
+    <button type="button" class="quiet" id="guide-back">Back</button>
+    <button type="button" id="guide-next">Next</button>
+  </div>
+</dialog>
+
+<dialog class="wear" id="wear" aria-labelledby="wear-title">
+  <div class="wear-side">
+    <h2 id="wear-title">Where do you wear them?</h2>
+    <p id="wear-help"></p>
+    <ul id="wear-list"></ul>
+    <p class="wear-tip">Not sure which is which? Move one, and it lights up here.</p>
+    <button type="button" class="primary" id="wear-close">Done</button>
+  </div>
+  <svg id="wear-body" viewBox="0 0 460 506" role="group" aria-label="Your body, seen from behind"><g class="shape2" transform="translate(230 8)"><ellipse cy="38" rx="23" ry="29"/><path d="M-11 55H11V84H-11Z"/><path d="M0.0 72.0C1.7 72.3 8.2 71.7 10.0 74.0C11.8 76.3 8.3 82.5 11.0 86.0C13.7 89.5 19.8 92.5 26.0 95.0C32.2 97.5 42.2 97.8 48.0 101.0C53.8 104.2 57.7 107.2 61.0 114.0C64.3 120.8 65.8 131.7 68.0 142.0C70.2 152.3 71.8 164.0 74.0 176.0C76.2 188.0 78.8 201.7 81.0 214.0C83.2 226.3 85.0 240.7 87.0 250.0C89.0 259.3 92.2 263.7 93.0 270.0C93.8 276.3 93.8 283.8 92.0 288.0C90.2 292.2 84.7 296.0 82.0 295.0C79.3 294.0 77.3 288.2 76.0 282.0C74.7 275.8 76.0 268.7 74.0 258.0C72.0 247.3 67.3 230.7 64.0 218.0C60.7 205.3 56.7 194.0 54.0 182.0C51.3 170.0 49.3 147.0 48.0 146.0C46.7 145.0 47.0 166.0 46.0 176.0C45.0 186.0 42.0 196.7 42.0 206.0C42.0 215.3 44.3 222.7 46.0 232.0C47.7 241.3 51.0 250.7 52.0 262.0C53.0 273.3 53.0 286.0 52.0 300.0C51.0 314.0 47.5 333.0 46.0 346.0C44.5 359.0 43.3 367.7 43.0 378.0C42.7 388.3 44.8 396.7 44.0 408.0C43.2 419.3 39.2 437.0 38.0 446.0C36.8 455.0 35.7 456.7 37.0 462.0C38.3 467.3 45.5 474.0 46.0 478.0C46.5 482.0 44.0 485.0 40.0 486.0C36.0 487.0 25.3 487.7 22.0 484.0C18.7 480.3 20.2 473.0 20.0 464.0C19.8 455.0 21.5 441.3 21.0 430.0C20.5 418.7 18.0 406.7 17.0 396.0C16.0 385.3 16.3 379.0 15.0 366.0C13.7 353.0 11.0 333.7 9.0 318.0C7.0 302.3 4.5 280.7 3.0 272.0C1.5 263.3 0.5 267.0 0.0 266.0Z"/><path transform="scale(-1 1)" d="M0.0 72.0C1.7 72.3 8.2 71.7 10.0 74.0C11.8 76.3 8.3 82.5 11.0 86.0C13.7 89.5 19.8 92.5 26.0 95.0C32.2 97.5 42.2 97.8 48.0 101.0C53.8 104.2 57.7 107.2 61.0 114.0C64.3 120.8 65.8 131.7 68.0 142.0C70.2 152.3 71.8 164.0 74.0 176.0C76.2 188.0 78.8 201.7 81.0 214.0C83.2 226.3 85.0 240.7 87.0 250.0C89.0 259.3 92.2 263.7 93.0 270.0C93.8 276.3 93.8 283.8 92.0 288.0C90.2 292.2 84.7 296.0 82.0 295.0C79.3 294.0 77.3 288.2 76.0 282.0C74.7 275.8 76.0 268.7 74.0 258.0C72.0 247.3 67.3 230.7 64.0 218.0C60.7 205.3 56.7 194.0 54.0 182.0C51.3 170.0 49.3 147.0 48.0 146.0C46.7 145.0 47.0 166.0 46.0 176.0C45.0 186.0 42.0 196.7 42.0 206.0C42.0 215.3 44.3 222.7 46.0 232.0C47.7 241.3 51.0 250.7 52.0 262.0C53.0 273.3 53.0 286.0 52.0 300.0C51.0 314.0 47.5 333.0 46.0 346.0C44.5 359.0 43.3 367.7 43.0 378.0C42.7 388.3 44.8 396.7 44.0 408.0C43.2 419.3 39.2 437.0 38.0 446.0C36.8 455.0 35.7 456.7 37.0 462.0C38.3 467.3 45.5 474.0 46.0 478.0C46.5 482.0 44.0 485.0 40.0 486.0C36.0 487.0 25.3 487.7 22.0 484.0C18.7 480.3 20.2 473.0 20.0 464.0C19.8 455.0 21.5 441.3 21.0 430.0C20.5 418.7 18.0 406.7 17.0 396.0C16.0 385.3 16.3 379.0 15.0 366.0C13.7 353.0 11.0 333.7 9.0 318.0C7.0 302.3 4.5 280.7 3.0 272.0C1.5 263.3 0.5 267.0 0.0 266.0Z"/></g><g id="wear-spots"></g></svg>
+</dialog>
+
+<template id="tracker-row">
+  <li class="tracker">
+    <div class="t-main">
+      <div class="t-title">
+        <i class="dot"></i>
+        <button type="button" class="t-name" title="Rename"></button>
+        <input class="t-rename" type="text" maxlength="24" hidden aria-label="Tracker name">
+        <span class="badge" hidden></span>
+      </div>
+      <p class="t-state"></p>
+      <p class="t-cal"></p>
+    </div>
+    <div class="t-battery" hidden>
+      <svg viewBox="0 0 26 13" width="26" height="13" aria-hidden="true"><rect x=".75" y=".75" width="21.5" height="11.5" rx="3"/><path d="M24.5 4.5v4"/><rect class="fill" x="3" y="3" width="17" height="7" rx="1"/></svg>
+      <span></span>
+      <svg class="bolt" viewBox="0 0 10 14" width="10" height="14" aria-hidden="true" hidden><path d="M6 .8 1 8h3.4L3.8 13.2 9 5.8H5.5z"/></svg>
+    </div>
+    <div class="t-metric" hidden><b></b><span></span></div>
+    <button type="button" class="t-more" aria-expanded="false">More</button>
+    <div class="t-extra" hidden>
+      <label>Worn on <select class="t-role" aria-label="Where the tracker is"></select></label>
+      <div class="t-use" hidden>
+        <label>Used for <select class="t-use-select"></select></label>
+        <p class="t-use-note"></p>
+      </div>
+      <p class="t-info"></p>
+      <div class="t-actions">
+        <button type="button" class="small" data-act="reset_map">Rebuild map</button>
+        <button type="button" class="small" data-act="restart">Restart</button>
+        <button type="button" class="small quiet" data-act="forget_calibration">Clear calibration</button>
+      </div>
+    </div>
+  </li>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+hidapi==0.16.0
+numpy>=2.0,<3
+python-osc==1.9.3
+openvr==2.5.101
+setuptools==80.9.0
